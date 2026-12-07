@@ -343,6 +343,7 @@ MonoBehaviour:
   - {fileID: 1282008569504819085}
   - {fileID: -1064777369864548166}
   - {fileID: 7503019412504485880}
+  - {fileID: 3957387913292972560}
   - {fileID: 3164701367344983671}
   - {fileID: 6444251305454017463}
   - {fileID: -3619020163354571981}
@@ -1491,6 +1492,28 @@ MonoBehaviour:
     XR_KHR_composition_layer_equirect2 XR_KHR_composition_layer_cube XR_KHR_composition_layer_color_scale_bias
     XR_KHR_android_surface_swapchain
   company: Unity
+  priority: 0
+  targetOpenXRApiVersion: 
+  required: 0
+  customRuntimeLoaderName: 
+--- !u!114 &3957387913292972560
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bc4acd04c5f46bba272dbec75b287f1, type: 3}
+  m_Name: SeeThroughFeature Android
+  m_EditorClassIdentifier: Assembly-CSharp::SeeThroughFeature
+  m_enabled: 1
+  nameUi: 'BotXRGame: Aura See-Through (Additive Blend)'
+  version: 1.0.0
+  featureIdInternal: com.swapnil.botxrgame.feature.seethrough
+  openxrExtensionStrings: 
+  company: BotXRGame
   priority: 0
   targetOpenXRApiVersion: 
   required: 0

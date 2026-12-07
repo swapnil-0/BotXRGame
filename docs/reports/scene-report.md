@@ -1,6 +1,6 @@
 # BotXRGame scene report
 
-Generated: 2026-10-30 07:57:39
+Generated: 2026-12-07 13:17:24
 Scene: GetStarted_Scene  (Assets/Scenes/GetStarted_Scene.unity)
 Unity: 6000.4.2f1
 

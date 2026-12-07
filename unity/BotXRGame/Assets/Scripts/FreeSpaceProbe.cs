@@ -34,6 +34,51 @@ public static class FreeSpaceProbe
     }
 
     /// <summary>
+    /// Accept hits on a plane's infinite extension when the polygon test misses.
+    /// On for optical see-through glasses (XREAL Aura) only: there the plane
+    /// service delivers floor planes but fails to give their boundaries
+    /// ("Failed to get scene boundary for plane N" in logcat, 2026-12-07), so
+    /// every PlaneWithinPolygon cast misses and the arena never appears.
+    /// Galaxy XR keeps the strict polygon test.
+    /// </summary>
+    public static bool AllowUnboundedPlanes => XrDevice.IsOpticalSeeThrough;
+
+    /// <summary>
+    /// Ray cast to the floor. Polygon hit first; on devices with
+    /// <see cref="AllowUnboundedPlanes"/>, falls back to the LOWEST upward-facing
+    /// horizontal plane extended to infinity (the floor, not a table top).
+    /// </summary>
+    public static bool RaycastFloor(ARRaycastManager raycaster, Ray ray,
+                                    List<ARRaycastHit> hits, out Pose pose, out bool viaInfinity)
+    {
+        pose = default;
+        viaInfinity = false;
+        if (raycaster == null) return false;
+
+        if (raycaster.Raycast(ray, hits, TrackableType.PlaneWithinPolygon))
+        {
+            pose = hits[0].pose;
+            return true;
+        }
+        if (!AllowUnboundedPlanes) return false;
+        if (!raycaster.Raycast(ray, hits, TrackableType.PlaneWithinInfinity)) return false;
+
+        bool found = false;
+        foreach (var h in hits)
+        {
+            var plane = h.trackable as ARPlane;
+            if (plane == null || plane.alignment != PlaneAlignment.HorizontalUp) continue;
+            if (!found || h.pose.position.y < pose.position.y)
+            {
+                pose = h.pose;
+                found = true;
+            }
+        }
+        viaInfinity = found;
+        return found;
+    }
+
+    /// <summary>
     /// Test an axis-aligned-in-local-space rectangle for playability.
     /// </summary>
     /// <param name="raycaster">AR raycast manager, for plane tests.</param>
@@ -100,7 +145,9 @@ public static class FreeSpaceProbe
                 var ray = new Ray(p + Vector3.up * 0.6f, Vector3.down);
 
                 bool onFloor = false;
-                if (raycaster.Raycast(ray, hits, TrackableType.PlaneWithinPolygon))
+                var kind = AllowUnboundedPlanes ? TrackableType.PlaneWithinInfinity
+                                                : TrackableType.PlaneWithinPolygon;
+                if (raycaster.Raycast(ray, hits, kind))
                 {
                     foreach (var h in hits)
                     {

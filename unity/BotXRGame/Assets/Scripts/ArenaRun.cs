@@ -121,6 +121,18 @@ public class ArenaRun : MonoBehaviour, IExperienceRestart
     [Tooltip("Where to restart after capture. Off = leave it at the centre.")]
     public bool respawnAtStart = true;
 
+    [Header("Warehouse Escape")]
+    [Tooltip("Seconds the ship stays down at 0 HP before rebooting at the start.")]
+    public float shutdownHoldSeconds = 3f;
+    [Tooltip("Seconds added to the run time for each shutdown.")]
+    public float shutdownPenaltySeconds = 10f;
+
+    /// <summary>Times the ship ran out of HP this run (Warehouse Escape).</summary>
+    public int ShutdownCount { get; private set; }
+
+    private BotHealth health;
+    private WarehouseSet warehouse;
+
     /// <summary>How many times the vortex has caught the ship this run.</summary>
     public int CaptureCount { get; private set; }
     /// <summary>True while the ship is held at the eye of the storm.</summary>
@@ -179,6 +191,58 @@ public class ArenaRun : MonoBehaviour, IExperienceRestart
 
         ship.MotionLocked = false;
         ship.acceptExternalForces = true;
+        IsHeld = false;
+    }
+
+    /// <summary>
+    /// Warehouse Escape at 0 HP: the ship goes dead for a few seconds with a
+    /// countdown, takes a time penalty, and reboots at the start with full HP.
+    /// On the real robot the mixer holds it still while IsHeld, then drives it
+    /// back to the start line (ResetToApproach) to wait for START again.
+    /// </summary>
+    private void HandleShutdown()
+    {
+        if (!IsRunning || ship == null || IsHeld) return;
+        StartCoroutine(ShutdownSequence());
+    }
+
+    private System.Collections.IEnumerator ShutdownSequence()
+    {
+        IsHeld = true;
+        ShutdownCount++;
+        ElapsedSeconds += shutdownPenaltySeconds;
+
+        bool tagDriven = ship.PoseDrivenExternally;
+        if (!tagDriven)
+        {
+            ship.MotionLocked = true;
+            ship.acceptExternalForces = false;
+        }
+
+        for (float t = shutdownHoldSeconds; t > 0f; t -= Time.deltaTime)
+        {
+            SetHud(string.Format("SHUT DOWN\nrebooting in {0:F1}s  (+{1:F0}s)", t, shutdownPenaltySeconds));
+            yield return null;
+        }
+
+        if (!tagDriven)
+        {
+            ship.transform.rotation = Quaternion.LookRotation(forward, Vector3.up);
+            ship.MoveCenterTo(new Vector3(startPoint.x, floorY + hoverHeight, startPoint.z));
+            ship.ResetMotion();
+        }
+        else
+        {
+            var mixer = FindAnyObjectByType<BotCommandMixer>();
+            if (mixer != null) mixer.ResetToApproach();
+        }
+
+        if (health != null) health.Refill(ship, newRun: false);
+        if (!tagDriven)
+        {
+            ship.MotionLocked = false;
+            ship.acceptExternalForces = true;
+        }
         IsHeld = false;
     }
 
@@ -259,9 +323,25 @@ public class ArenaRun : MonoBehaviour, IExperienceRestart
         if (scoreBoard == null) scoreBoard = FindAnyObjectByType<ScoreBoard>();
         if (scoreBoard != null) scoreBoard.Place(finishPoint, forward, floorY);
 
+        // Warehouse Escape: full HP every run. Both live on this object (the
+        // placer adds BotHealth before calling here).
+        ShutdownCount = 0;
+        if (GameMode.IsWarehouse)
+        {
+            warehouse = GetComponent<WarehouseSet>();
+            if (warehouse != null) warehouse.PowerUp();   // after a finish, Restart wakes them
+            health = GetComponent<BotHealth>();
+            if (health != null)
+            {
+                health.Refill(ship);
+                health.OnShutdown -= HandleShutdown;   // Restart calls this again
+                health.OnShutdown += HandleShutdown;
+            }
+        }
+
         ElapsedSeconds = 0f;
         IsRunning = true;
-        SetHud("Go!");
+        SetHud(GameMode.IsWarehouse ? "Go! Dodge the rogue robots" : "Go!");
     }
 
     void Update()
@@ -300,7 +380,11 @@ public class ArenaRun : MonoBehaviour, IExperienceRestart
             return;
         }
 
-        if (showTelemetry)
+        if (GameMode.IsWarehouse)
+        {
+            SetHud(WarehouseHud(remaining));
+        }
+        else if (showTelemetry)
         {
             // Tuning force by feel through a six-minute build cycle is guesswork.
             // These are the numbers that actually decide whether the vortex can
@@ -340,6 +424,28 @@ public class ArenaRun : MonoBehaviour, IExperienceRestart
         }
     }
 
+    private string WarehouseHud(float remaining)
+    {
+        string hp = health != null ? health.HpText : "HP ?";
+        if (health != null && health.SinceLastHit < 0.8f) hp = "HIT!  " + hp;
+
+        string line = string.Format("{0}   {1:F1}s   {2:F2} m to go   cups {3}/{4}",
+            hp, ElapsedSeconds, remaining, CollectibleCup.CollectedCount,
+            CollectibleCup.CollectedCount + CollectibleCup.Remaining);
+
+        if (!showTelemetry) return line;
+
+        // Nearest rogue: what it is doing and how close, against its hit radius.
+        RogueBot near = null;
+        foreach (var r in RogueBot.Active)
+            if (r != null && (near == null || r.LastDistance < near.LastDistance)) near = r;
+        string t = near == null
+            ? "NO ROGUE ROBOTS"
+            : string.Format("nearest {0} {1}  d {2:F2}/{3:F2}  robots {4}",
+                near.name, near.CurrentMode, near.LastDistance, near.hitRadius, RogueBot.Active.Count);
+        return line + "\n" + t;
+    }
+
     private void Finish()
     {
         IsRunning = false;
@@ -356,6 +462,7 @@ public class ArenaRun : MonoBehaviour, IExperienceRestart
         }
 
         if (ship != null) ship.acceptExternalForces = false;
+        if (warehouse != null) warehouse.PowerDown();
 
         if (finishEffect != null) finishEffect.Play();
         if (audioSource != null && finishClip != null) audioSource.PlayOneShot(finishClip);
@@ -365,7 +472,15 @@ public class ArenaRun : MonoBehaviour, IExperienceRestart
                             CaptureCount, CaptureCount * capturePenaltySeconds)
             : "";
 
-        SetHud(string.Format("FINISHED  {0:F2}s{1}{2}",
+        if (GameMode.IsWarehouse)
+        {
+            penalty = string.Format("\nhits {0}   shutdowns {1}{2}",
+                health != null ? health.HitsTaken : 0, ShutdownCount,
+                ShutdownCount > 0 ? string.Format("  (+{0:F0}s)", ShutdownCount * shutdownPenaltySeconds) : "");
+        }
+
+        SetHud(string.Format("{0}  {1:F2}s{2}{3}",
+                             GameMode.IsWarehouse ? "ESCAPED" : "FINISHED",
                              ElapsedSeconds, best ? "   NEW BEST" : "", penalty));
 
         if (finishMarkerVisual != null) StartCoroutine(CelebrateMarker());

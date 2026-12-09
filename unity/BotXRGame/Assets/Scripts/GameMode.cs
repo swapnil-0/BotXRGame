@@ -69,6 +69,23 @@ public enum ShipSource
 }
 
 /// <summary>
+/// What the course throws at the player. Separate from ShipSource because it
+/// is a theme, not a way of driving: Warehouse Escape runs on the same Virtual
+/// Bot and AprilTag pipelines, so every IsAprilTag check keeps working.
+/// </summary>
+public enum HazardKind
+{
+    /// <summary>Patrolling vortices that pull the ship (the original game).</summary>
+    Tornado,
+
+    /// <summary>
+    /// Warehouse Escape: malfunctioning robots wander the arena at random and
+    /// cost a hit point on contact (RogueBot, BotHealth, WarehouseSet).
+    /// </summary>
+    RogueBots,
+}
+
+/// <summary>
 /// Session-wide mode selection, set once at startup before anything else runs.
 ///
 /// Deliberately a plain static rather than a MonoBehaviour singleton: the mode
@@ -85,12 +102,19 @@ public static class GameMode
     /// <summary>True once the player has actually chosen, as opposed to defaulting.</summary>
     public static bool Chosen { get; private set; }
 
-    public static void Select(ShipSource source)
+    /// <summary>The course's hazard. Tornado unless a Warehouse Escape entry was chosen.</summary>
+    public static HazardKind Hazard { get; private set; } = HazardKind.Tornado;
+
+    public static void Select(ShipSource source, HazardKind hazard = HazardKind.Tornado)
     {
         Source = source;
+        Hazard = hazard;
         Chosen = true;
-        Debug.LogFormat("[Mode] {0} selected", source);
+        Debug.LogFormat("[Mode] {0} selected, hazard {1}", source, hazard);
     }
+
+    /// <summary>Warehouse Escape: rogue robots instead of tornadoes.</summary>
+    public static bool IsWarehouse => Hazard == HazardKind.RogueBots;
 
     /// <summary>Convenience for the many places that only care about one branch.</summary>
     public static bool IsAprilTag => Source == ShipSource.AprilTag;
@@ -120,6 +144,7 @@ public static class GameMode
     public static void Reset()
     {
         Source = ShipSource.VirtualBot;
+        Hazard = HazardKind.Tornado;
         Chosen = false;
     }
 }

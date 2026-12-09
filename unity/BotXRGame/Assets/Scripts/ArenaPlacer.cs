@@ -323,7 +323,8 @@ public class ArenaPlacer : MonoBehaviour
         IsPlaced = true;
 
         SpawnCups();
-        SpawnTornadoes();
+        if (GameMode.IsWarehouse) BuildWarehouse();
+        else SpawnTornadoes();
 
         if (run != null)
             run.BeginAt(shipAimPoint, arenaOrigin, arenaForward,
@@ -534,6 +535,27 @@ public class ArenaPlacer : MonoBehaviour
 
         Debug.LogFormat("[Cup] spawn complete: {0} requested, {1} live, arena {2:F2} m",
             EffectiveCupCount, CollectibleCup.Active.Count, arenaSize);
+    }
+
+    /// <summary>
+    /// Warehouse Escape: rogue robots and dressing instead of tornadoes. Both
+    /// components live on this object (the setup adds them), so no search can
+    /// pick a stand-in from elsewhere in the scene.
+    /// </summary>
+    private void BuildWarehouse()
+    {
+        var set = GetComponent<WarehouseSet>();
+        if (set == null)
+        {
+            Debug.LogError("[Warehouse] no WarehouseSet on " + name +
+                           " - run Tools > BotXRGame > Set Up Warehouse Escape. No hazards this run.");
+            return;
+        }
+
+        var health = GetComponent<BotHealth>();
+        if (health == null) health = gameObject.AddComponent<BotHealth>();
+
+        set.Build(arenaOrigin, arenaForward, arenaSize, arenaFloorY, shipAimPoint, health);
     }
 
     private void SpawnTornadoes()

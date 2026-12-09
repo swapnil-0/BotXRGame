@@ -46,6 +46,12 @@ public static class ExperienceStandDown
 
         foreach (var t in Object.FindObjectsByType<Tornado>(FindObjectsInactive.Include))
             if (t != null) t.gameObject.SetActive(false);
+
+        // Warehouse Escape: robots and dressing.
+        foreach (var w in Object.FindObjectsByType<WarehouseSet>(FindObjectsInactive.Include))
+            if (w != null) w.Clear();
+        foreach (var r in Object.FindObjectsByType<RogueBot>(FindObjectsInactive.Include))
+            if (r != null) r.gameObject.SetActive(false);
     }
 
     /// <summary>

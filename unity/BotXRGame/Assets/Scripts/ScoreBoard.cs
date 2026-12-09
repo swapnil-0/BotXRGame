@@ -324,7 +324,7 @@ public class ScoreBoard : MonoBehaviour
             headlineText.text = run.IsRunning
                 ? string.Format("{0:F1}s", run.ElapsedSeconds)
                 : (run.ElapsedSeconds > 0f
-                    ? string.Format("FINISHED  {0:F2}s", run.ElapsedSeconds)
+                    ? string.Format("{0}  {1:F2}s", GameMode.IsWarehouse ? "ESCAPED" : "FINISHED", run.ElapsedSeconds)
                     : "READY");
         }
 
@@ -332,9 +332,19 @@ public class ScoreBoard : MonoBehaviour
         {
             string best = run.BestSeconds >= 0f
                 ? string.Format("best {0:F2}s", run.BestSeconds) : "best --";
-            bodyText.text = string.Format(
-                "cups {0}/{1}     swallowed {2}\n{3}",
-                collected, total, run.CaptureCount, best);
+            if (GameMode.IsWarehouse)
+            {
+                var hp = run.GetComponent<BotHealth>();
+                bodyText.text = string.Format(
+                    "cups {0}/{1}   {2}   shutdowns {3}\n{4}",
+                    collected, total, hp != null ? hp.HpText : "HP -", run.ShutdownCount, best);
+            }
+            else
+            {
+                bodyText.text = string.Format(
+                    "cups {0}/{1}     swallowed {2}\n{3}",
+                    collected, total, run.CaptureCount, best);
+            }
         }
 
         if (debugText != null)

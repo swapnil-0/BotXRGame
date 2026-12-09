@@ -10,4 +10,5 @@ using UnityEngine;
 public class ExperienceButton : MonoBehaviour
 {
     public ShipSource source;
+    public HazardKind hazard = HazardKind.Tornado;
 }

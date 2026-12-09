@@ -124,7 +124,8 @@ public class ModeSelectMenu : MonoBehaviour
                 var btn = eb.GetComponent<Button>();
                 if (btn == null) continue;
                 ShipSource source = eb.source;   // a copy for the closure, not the field
-                btn.onClick.AddListener(() => Choose(source));
+                HazardKind hazard = eb.hazard;
+                btn.onClick.AddListener(() => Choose(source, hazard));
                 hooked++;
             }
         }
@@ -344,9 +345,11 @@ public class ModeSelectMenu : MonoBehaviour
         return r.action.ReadValue<float>() > pressThreshold;
     }
 
-    public void Choose(ShipSource source)
+    public void Choose(ShipSource source) { Choose(source, HazardKind.Tornado); }
+
+    public void Choose(ShipSource source, HazardKind hazard)
     {
-        GameMode.Select(source);
+        GameMode.Select(source, hazard);
 
         if (modePanel != null) modePanel.SetActive(false);
 

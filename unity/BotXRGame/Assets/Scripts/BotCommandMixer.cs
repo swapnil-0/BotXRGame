@@ -248,7 +248,52 @@ public class BotCommandMixer : MonoBehaviour, IExperienceRestart
             return;
         }
 
+        // Warehouse Escape shutdown (0 HP): hold still until ArenaRun reboots
+        // and sends us back to the start line.
+        if (run != null && run.IsHeld)
+        {
+            CurrentPhase = Phase.Running;
+            CommandVector = Vector3.zero;
+            StickVector = Vector3.zero;
+            TornadoVector = Vector3.zero;
+            robot.SetExternalCommand(0f, 0f);
+            Status = "shut down - rebooting";
+            return;
+        }
+
         DoRunning(here, facing);
+    }
+
+    private BotHealth health;
+
+    /// <summary>
+    /// Warehouse Escape hit reaction on the real robot: during the stun the
+    /// stick is ignored and only the decaying shove away from the rogue robot
+    /// is sent, so the robot jolts back and stops. Returns false when not stunned.
+    /// This only changes what Unity puts on /cmd_vel - nothing robot-side.
+    /// </summary>
+    private bool DoHitReaction(Vector3 facing)
+    {
+        if (!GameMode.IsWarehouse || run == null) return false;
+        if (health == null) health = run.GetComponent<BotHealth>();   // added at runtime by the placer
+        if (health == null || !health.IsStunned) return false;
+
+        CurrentPhase = Phase.Running;
+        Vector3 right = Vector3.Cross(Vector3.up, facing) * -1f;
+        Vector3 shove = health.KnockbackVelocity;
+        StickVector = Vector3.zero;
+        TornadoVector = shove;   // shown as the "pull" arrow and HUD number
+        CommandVector = shove;
+
+        float cap = driveSpeed * 1.5f;
+        float lin = Mathf.Clamp(Vector3.Dot(shove, facing), -cap, cap);
+        float lat = Mathf.Clamp(Vector3.Dot(shove, right), -cap, cap);
+
+        if (driveKind == DriveKind.Mecanum) robot.SetExternalCommand(lin, -lat, 0f);
+        else robot.SetExternalCommand(lin, 0f);   // differential: back off straight, no spin
+
+        Status = string.Format("HIT - stunned  shove {0:F2}", shove.magnitude);
+        return true;
     }
 
     private void DoApproach(Vector3 facing, Vector3 toStart)
@@ -273,6 +318,8 @@ public class BotCommandMixer : MonoBehaviour, IExperienceRestart
     private void DoRunning(Vector3 here, Vector3 facing)
     {
         CurrentPhase = Phase.Running;
+
+        if (DoHitReaction(facing)) return;
 
         Vector2 stick = DriveInput.Move(moveAction);
 

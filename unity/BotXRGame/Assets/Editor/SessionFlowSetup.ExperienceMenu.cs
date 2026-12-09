@@ -83,7 +83,7 @@ public static partial class SessionFlowSetup
         int index = 0;
         foreach (var e in ExperienceCatalog.All)
         {
-            string name = "Exp_" + e.Source;
+            string name = e.RowName;
             keep.Add(name);
             var row = MakeExperienceButton(content.transform, name, e);
             row.transform.SetSiblingIndex(index++);
@@ -153,6 +153,7 @@ public static partial class SessionFlowSetup
 
         var eb = GetOrAdd<ExperienceButton>(go);
         eb.source = e.Source;
+        eb.hazard = e.Hazard;
         EditorUtility.SetDirty(eb);
 
         var title = MakeRowText(go.transform, "Title", e.Title, 30, TMPro.FontStyles.Bold,

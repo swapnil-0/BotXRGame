@@ -4,6 +4,7 @@ using UnityEngine;
 /// Every experience on the start menu, in menu order - the game modes and the
 /// standalone tests alike.
 ///
+/// A Warehouse Escape row reuses a ShipSource with HazardKind.RogueBots.
 /// To add one: add a value to ShipSource, add a line here, write its mode
 /// script (poll GameMode.Chosen, never check the mode in Start), then run
 /// Tools > BotXRGame > Wire Session Flow. The menu is a scroll list built from
@@ -18,14 +19,21 @@ public static class ExperienceCatalog
         public string Title;
         public string Description;
         public Color Colour;
+        public HazardKind Hazard;
 
-        public Entry(ShipSource source, string title, string description, Color colour)
+        public Entry(ShipSource source, string title, string description, Color colour,
+                     HazardKind hazard = HazardKind.Tornado)
         {
             Source = source;
             Title = title;
             Description = description;
             Colour = colour;
+            Hazard = hazard;
         }
+
+        /// <summary>Menu row object name. Unique per source AND hazard.</summary>
+        public string RowName =>
+            "Exp_" + Source + (Hazard == HazardKind.Tornado ? "" : "_" + Hazard);
     }
 
     public static readonly Entry[] All =
@@ -36,6 +44,12 @@ public static class ExperienceCatalog
         new Entry(ShipSource.AprilTag, "AprilTag",
                   "The game - drive the real robot, tracked by its tag",
                   new Color(0.18f, 0.32f, 0.52f)),
+        new Entry(ShipSource.VirtualBot, "Warehouse Escape",
+                  "Dodge malfunctioning robots - virtual ship, no robot needed",
+                  new Color(0.55f, 0.40f, 0.08f), HazardKind.RogueBots),
+        new Entry(ShipSource.AprilTag, "Warehouse Escape - Robot",
+                  "Dodge malfunctioning robots with the real robot (tag 0)",
+                  new Color(0.60f, 0.28f, 0.08f), HazardKind.RogueBots),
         new Entry(ShipSource.LinkTest, "Link Test",
                   "Stick straight to the robot over ROS, nothing else",
                   new Color(0.50f, 0.35f, 0.15f)),

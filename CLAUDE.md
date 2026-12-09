@@ -37,6 +37,7 @@ Experience menu → ROS IP/port panel → HUD. Everything on the menu is an **ex
 |---|---|
 | `VirtualBot` | Joystick flies a virtual ship (`GhostBot`). No robot needed. |
 | `AprilTag` | Tag id 0 on the robot gives its pose; stick + tornado pull drive the real robot. Phases NoTag → Approach → Armed → Running (`BotCommandMixer`). |
+| Warehouse Escape (`VirtualBot` / `AprilTag` + `HazardKind.RogueBots`) | Same course, but malfunctioning robots (`RogueBot`, Quaternius model) wander and glitch at random instead of tornadoes; contact costs 1 of 3 HP (`BotHealth`): shove + 0.7 s stun + 1.5 s blink. 0 HP = SHUT DOWN, +10 s, reboot at start (real robot: `ResetToApproach`). Kenney Factory Kit dressing sits OUTSIDE the arena (`WarehouseSet`). Hazard is `GameMode.Hazard`, separate from `Source`, so every `IsAprilTag` check still applies. On the real robot a hit only changes `/cmd_vel` (short shove, then hold) - nothing robot-side. |
 | `LinkTest` | Bare ROS link: stick straight to `/cmd_vel`, everything else disabled. First thing to try when the robot won't move. |
 | `CupDetect` | Headset camera → YOLO + red-blob colour pass → cups placed on the floor and tracked, with a pose arrow (upright / upside down / tipped). No robot, ROS or tags. Skips the IP panel. |
 | `DistanceTest` | Aim the right controller, trigger drops a pin: distance from the headset via Android XR depth and plane ray casts (`ARRaycastManager`, `TrackableType.Depth` needs `SCENE_UNDERSTANDING_FINE`, requested on entry). Skips the IP panel. |
@@ -62,6 +63,7 @@ Experience menu → ROS IP/port panel → HUD. Everything on the menu is an **ex
 | Wire Session Flow | Builds the mode menu and HUD and wires references. **Fills only EMPTY fields** — safe to re-run. |
 | Bind All Controls | **Overwrites** input bindings on every consumer. Asks first. |
 | Set Up Cup Detect | Creates the `CupDetect` object, HUD text and preview, marker material; wires the model. Fills empty only. |
+| Set Up Warehouse Escape | Robot FBX import (Generic, loops), `RogueBot.controller` + `RogueBot.prefab` (regenerated), `WarehouseSet` + `BotHealth` on the GameManager with props (fills empty only). BatchBuild runs it. Assets in `Assets/ThirdParty/` (CC0, see its README). |
 | Set Up Distance Test | Creates the `DistanceTest` object, HUD text, marker material; wires ray, raycaster, trigger/A/B. Fills empty only. |
 | (headless) `BatchBuild.SetUp` / `.Build` | With the Editor **closed**: `Unity.exe -batchmode -quit -projectPath unity/BotXRGame -executeMethod BatchBuild.SetUpAndBuild`. Runs the setups, saves, writes the scene report, builds `Builds/BotXRGame.apk`. Unity kills the adb server on quit ("Killing ADB server"), which drops a wireless headset. Run Unity with `ANDROID_ADB_SERVER_PORT=5038` so it uses its own server and the headset's (5037) survives. Never reconnect from the agent side - the user connects the headset. |
 | Set Up AprilTag Tracking / Set All Marker Sizes To 100 mm | Marker database (AprilTag 36H11, 100 mm, id 0 = bot) |

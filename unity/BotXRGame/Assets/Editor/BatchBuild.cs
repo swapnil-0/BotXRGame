@@ -12,7 +12,7 @@ using UnityEngine;
 ///       -executeMethod BatchBuild.SetUpAndBuild -logFile build.log
 ///
 /// Runs the same menu commands a person would (Set Up Cup Detect, Set Up
-/// Distance Test, Wire Session Flow - all fill empty fields only), saves the scene, writes the scene
+/// Distance Test, Set Up Warehouse Escape, Wire Session Flow - all fill empty fields only), saves the scene, writes the scene
 /// report, then builds the APK from the Android XR build profile. In batch
 /// mode the tools' dialogs go to the log instead of popping up.
 /// </summary>
@@ -28,6 +28,7 @@ public static class BatchBuild
         // Experience setups first: their summaries ask for Wire Session Flow after.
         SessionFlowSetup.SetUpCupDetect();
         SessionFlowSetup.SetUpDistanceTest();
+        WarehouseSetup.SetUp();
         SessionFlowSetup.WireSessionFlow();
         SessionFlowSetup.UseHandPinchOnMenu();
         if (!EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene()))

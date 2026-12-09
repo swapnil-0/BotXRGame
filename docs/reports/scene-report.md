@@ -1,6 +1,6 @@
 # BotXRGame scene report
 
-Generated: 2026-10-30 07:57:39
+Generated: 2026-12-08 19:53:29
 Scene: GetStarted_Scene  (Assets/Scenes/GetStarted_Scene.unity)
 Unity: 6000.4.2f1
 
@@ -61,7 +61,7 @@ Canvas   [Canvas, CanvasScaler, CmdVelHUD, ROSIPConfig, TrackedDeviceGraphicRayc
 EventSystem   [EventSystem, InputSystemUIInputModule]
 RosConnection   [ROSConnection]
 XR Interaction Manager   [XRInteractionManager]
-GameManager   [ArenaRun, ArenaPlacer, FloorSetup]
+GameManager   [ArenaRun, ArenaPlacer, FloorSetup, WarehouseSet, BotHealth]
   ArenaPreview  [inactive]   [MeshFilter, MeshRenderer]
   ArenaOutline  [inactive]   [LineRenderer]
   FinishMarker  [inactive]   [MeshFilter, MeshRenderer]
@@ -94,15 +94,15 @@ EventSystem count: 1
   EventSystem
      component: EventSystem
      component: InputSystemUIInputModule
-Canvas 'Canvas'
-   renderMode : WorldSpace
-   worldCamera: Main Camera
-   raycaster  : TrackedDeviceGraphicRaycaster
-   scale      : (0.0010, 0.0010, 0.0010)
 Canvas 'ScoreCanvas'
    renderMode : WorldSpace
    worldCamera: NULL
    raycaster  : GraphicRaycaster
+   scale      : (0.0010, 0.0010, 0.0010)
+Canvas 'Canvas'
+   renderMode : WorldSpace
+   worldCamera: Main Camera
+   raycaster  : TrackedDeviceGraphicRaycaster
    scale      : (0.0010, 0.0010, 0.0010)
 ```
 
@@ -318,6 +318,8 @@ on: GameManager
    captureSpinDegreesPerSecond  = 540.0000
    capturePenaltySeconds        = 3.0000
    respawnAtStart               = True
+   shutdownHoldSeconds          = 3.0000
+   shutdownPenaltySeconds       = 10.0000
 
 ```
 

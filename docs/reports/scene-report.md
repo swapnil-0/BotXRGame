@@ -1,8 +1,8 @@
 # BotXRGame scene report
 
-Generated: 2026-12-07 14:00:36
+Generated: 2026-12-10 10:33:34
 Scene: GetStarted_Scene  (Assets/Scenes/GetStarted_Scene.unity)
-Unity: 6000.4.2f1
+Unity: 6000.6.7f1
 
 ## Scene roots
 ```
@@ -94,15 +94,15 @@ EventSystem count: 1
   EventSystem
      component: EventSystem
      component: InputSystemUIInputModule
-Canvas 'ScoreCanvas'
-   renderMode : WorldSpace
-   worldCamera: NULL
-   raycaster  : GraphicRaycaster
-   scale      : (0.0010, 0.0010, 0.0010)
 Canvas 'Canvas'
    renderMode : WorldSpace
    worldCamera: Main Camera
    raycaster  : TrackedDeviceGraphicRaycaster
+   scale      : (0.0010, 0.0010, 0.0010)
+Canvas 'ScoreCanvas'
+   renderMode : WorldSpace
+   worldCamera: NULL
+   raycaster  : GraphicRaycaster
    scale      : (0.0010, 0.0010, 0.0010)
 ```
 
@@ -419,6 +419,6 @@ Assets/SourceFiles/InputSystem/InputSystem_Actions.inputactions
 Assets/SourceFiles/InputSystem/StarterAssets.inputactions
 Packages/com.unity.xr.arfoundation/Assets/InputActions/XR Simulation Input Actions.inputactions
 Packages/com.unity.cinemachine/Runtime/Input/CinemachineDefaultInputActions.inputactions
-Packages/com.unity.inputsystem/InputSystem/Plugins/PlayerInput/DefaultInputActions.inputactions
+Packages/com.unity.inputsystem/InputSystem/Runtime/Plugins/PlayerInput/DefaultInputActions.inputactions
 ```
 

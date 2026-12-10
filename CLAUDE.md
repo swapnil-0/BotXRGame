@@ -23,8 +23,8 @@ for a University Relations program.
 
 ## Stack
 
-- Unity **6000.4.2f1**, URP, Vulkan, single-pass instanced
-- OpenXR + `com.unity.xr.androidxr-openxr` **1.3.1**, `com.google.xr.extensions` **1.4.0** (git URL), AR Foundation
+- Unity **6000.6.7f1**, URP, Vulkan, single-pass instanced
+- OpenXR + `com.unity.xr.androidxr-openxr` **1.4.0**, `com.google.xr.extensions` **1.4.0** (git URL), AR Foundation
 - `com.unity.ai.inference` **2.6.1** — shown as "Sentis" in Package Manager, but the C# namespace is `Unity.InferenceEngine`
 - ROS-TCP-Connector ↔ `ros_tcp_endpoint` on ROS 2 **Jazzy**
 - User's shell is **git-bash on Windows** — give commands in that form

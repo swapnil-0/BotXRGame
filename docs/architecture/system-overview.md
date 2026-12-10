@@ -32,7 +32,7 @@ Blocked beams report no return. Any code consuming `/scan` must handle infinitie
 
 | Layer | Technology |
 |---|---|
-| Game Engine | Unity 6000.4.2f1, Mixed Reality template |
+| Game Engine | Unity 6000.6.7f1, Mixed Reality template |
 | Render Pipeline | Universal Render Pipeline (URP) |
 | XR Framework | OpenXR + Android XR (`com.unity.xr.androidxr-openxr`) |
 | Spatial Features | AR Foundation plane detection, raycast, anchors |

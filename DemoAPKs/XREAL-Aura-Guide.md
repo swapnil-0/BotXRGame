@@ -11,6 +11,27 @@ a Linux or macOS shell.
 - The same APK runs on Galaxy XR. `...-2026-10-29-GalaxyXR.apk` in the same
   folder is the previous build (no Back/Restart buttons), kept for comparison.
 - Status: built and tested on Samsung Galaxy XR. **Not yet run on Aura.**
+- Branch `aura-integration` adds Aura see-through support (below). The APK
+  above predates it - build from that branch to test it.
+
+### Aura support in the app (branch `aura-integration`)
+
+Aura is **optical see-through**: its lenses can only add light, so black is
+transparent and dark colours fade. Galaxy XR shows the room through cameras
+and blends the app on top. One APK handles both; on Aura it:
+
+- detects the device from Android's manufacturer/model (`XrDevice`; logged
+  as a `[Device]` line at start - if Aura is not recognised, add its string to
+  `XrDevice.OpticalSeeThroughMarkers`);
+- switches OpenXR from OPAQUE (which Aura treats as VR) to ADDITIVE blending
+  (`SeeThroughFeature`, ported from the AuraHelloWorld prototype);
+- clears the camera to transparent black - the scene's blue-at-alpha-0 clear
+  colour would otherwise tint the whole view blue on an additive display;
+- turns lens dimming off (`OpticalSeeThrough`).
+
+On Galaxy XR none of this runs. Build as usual (`BatchBuild.SetUpAndBuild`
+also ticks the feature via **Tools > BotXRGame > Set Up Aura Support**).
+Check `adb logcat -s Unity | grep "\[Device\]"` on first launch.
 
 ---
 

@@ -271,13 +271,13 @@ public class ArenaPlacer : MonoBehaviour
         if (raycastManager == null || rayOrigin == null || ship == null) return;
 
         var ray = new Ray(rayOrigin.position, rayOrigin.forward);
-        if (!raycastManager.Raycast(ray, hits, TrackableType.PlaneWithinPolygon))
+        if (!FreeSpaceProbe.RaycastFloor(raycastManager, ray, hits, out Pose shipPose, out _))
         {
             shipAimValid = false;
             return;
         }
 
-        Vector3 hit = hits[0].pose.position;
+        Vector3 hit = shipPose.position;
 
         // Inside the committed arena? Work in arena-local coordinates, with a
         // small inset so the ship cannot start half over the boundary.
@@ -609,14 +609,16 @@ public class ArenaPlacer : MonoBehaviour
         if (raycastManager == null || rayOrigin == null) { Hide(); return; }
 
         var ray = new Ray(rayOrigin.position, rayOrigin.forward);
-        if (!raycastManager.Raycast(ray, hits, TrackableType.PlaneWithinPolygon))
+        bool gotFloor = FreeSpaceProbe.RaycastFloor(raycastManager, ray, hits, out Pose floorPose, out bool viaInfinity);
+        if (!gotFloor)
         {
+            LogAim(false, false, "no floor hit");
             Hide();
             aimValid = false;
             return;
         }
 
-        Vector3 hit = hits[0].pose.position;
+        Vector3 hit = floorPose.position;
         floorY = hit.y;
 
         // The course runs along where you are pointing, flattened to the floor.
@@ -633,10 +635,41 @@ public class ArenaPlacer : MonoBehaviour
             samplesPerSide, 0.08f, useMeshObstacles, obstacleMask);
 
         aimValid = probe.IsClear;
+        LogAim(true, viaInfinity, probe.Reason);
 
         ShowPreview(aimValid ? validColour : invalidColour);
 
         // The ship stays hidden during area selection; it appears in phase 2.
+    }
+
+    private float nextAimLog;
+    private ARPlaneManager planeManager;
+
+    /// <summary>
+    /// Once a second while aiming: what the floor ray cast sees. Added for
+    /// XREAL Aura, where the arena would not appear (2026-12-07).
+    /// </summary>
+    private void LogAim(bool hitFloor, bool viaInfinity, string reason)
+    {
+        if (Time.unscaledTime < nextAimLog) return;
+        nextAimLog = Time.unscaledTime + 1f;
+
+        if (planeManager == null)
+            planeManager = FindAnyObjectByType<ARPlaneManager>(FindObjectsInactive.Include);
+        int planes = 0, horizontal = 0;
+        if (planeManager != null)
+            foreach (var p in planeManager.trackables)
+            {
+                planes++;
+                if (p.alignment == PlaneAlignment.HorizontalUp) horizontal++;
+            }
+
+        Debug.LogFormat("[Arena] aim: planes {0} (floor-facing {1}), manager {2}, floor hit {3}{4}, {5}, size {6:F2} m, pinch {7:F2}",
+            planes, horizontal,
+            planeManager == null ? "MISSING" : (planeManager.enabled ? "on" : "OFF"),
+            hitFloor ? "yes" : "no", viaInfinity ? " (unbounded plane)" : "",
+            reason, arenaSize,
+            placeAction != null && placeAction.action != null ? placeAction.action.ReadValue<float>() : -1f);
     }
 
     private void ReadInput()

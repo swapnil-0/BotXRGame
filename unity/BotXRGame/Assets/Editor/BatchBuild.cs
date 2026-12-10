@@ -30,6 +30,7 @@ public static class BatchBuild
         SessionFlowSetup.SetUpDistanceTest();
         SessionFlowSetup.WireSessionFlow();
         SessionFlowSetup.UseHandPinchOnMenu();
+        AuraSupportSetup.SetUp();
         if (!EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene()))
             throw new Exception("Scene save failed: " + ScenePath);
         AssetDatabase.SaveAssets();

@@ -1,8 +1,8 @@
 # BotXRGame scene report
 
-Generated: 2026-10-30 07:57:39
+Generated: 2026-12-10 10:33:34
 Scene: GetStarted_Scene  (Assets/Scenes/GetStarted_Scene.unity)
-Unity: 6000.4.2f1
+Unity: 6000.6.7f1
 
 ## Scene roots
 ```
@@ -419,6 +419,6 @@ Assets/SourceFiles/InputSystem/InputSystem_Actions.inputactions
 Assets/SourceFiles/InputSystem/StarterAssets.inputactions
 Packages/com.unity.xr.arfoundation/Assets/InputActions/XR Simulation Input Actions.inputactions
 Packages/com.unity.cinemachine/Runtime/Input/CinemachineDefaultInputActions.inputactions
-Packages/com.unity.inputsystem/InputSystem/Plugins/PlayerInput/DefaultInputActions.inputactions
+Packages/com.unity.inputsystem/InputSystem/Runtime/Plugins/PlayerInput/DefaultInputActions.inputactions
 ```
 

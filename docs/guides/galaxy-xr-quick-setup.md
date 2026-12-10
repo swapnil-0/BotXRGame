@@ -56,7 +56,7 @@ Either:
 - **Unity's bundled adb**, if you have Unity installed (no extra download):
 
 ```bash
-cd "/c/Program Files/Unity/Hub/Editor/6000.4.2f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools"
+cd "/c/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools"
 ./adb version
 ```
 
@@ -188,7 +188,7 @@ Kept here so you do not repeat it:
 a wireless headset. Give Unity its own adb server port:
 
 ```bash
-ANDROID_ADB_SERVER_PORT=5038 "/c/Program Files/Unity/Hub/Editor/6000.4.2f1/Editor/Unity.exe" -batchmode -quit -projectPath <project> -executeMethod <YourBuildScript.Build>
+ANDROID_ADB_SERVER_PORT=5038 "/c/Program Files/Unity/Hub/Editor/6000.6.7f1/Editor/Unity.exe" -batchmode -quit -projectPath <project> -executeMethod <YourBuildScript.Build>
 ```
 
 For the interactive editor, set `ANDROID_ADB_SERVER_PORT=5038` as a Windows
